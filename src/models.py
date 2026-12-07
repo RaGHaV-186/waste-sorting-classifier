@@ -1,6 +1,7 @@
 import torch
 import torch.nn.functional as F
 from torch import nn
+from torchvision import models
 
 
 class MLP(nn.Module):
@@ -36,6 +37,15 @@ class SimpleCNN(nn.Module):
         x = self.flatten(x)
         x = F.relu(self.fc1(x))
         return self.fc2(x)
+
+
+def resnet18_transfer(num_classes=6, freeze=True):
+    model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
+    if freeze:
+        for p in model.parameters():
+            p.requires_grad = False
+    model.fc = nn.Linear(model.fc.in_features, num_classes)
+    return model
 
 
 def count_params(model, trainable_only=False):

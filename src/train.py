@@ -11,7 +11,7 @@ import torch
 from torch import nn
 
 from src.data import SEED, get_loaders
-from src.models import MLP, SimpleCNN, count_params
+from src.models import MLP, SimpleCNN, count_params, resnet18_transfer
 
 ROOT = Path(__file__).resolve().parents[1]
 CKPT_DIR = ROOT / "checkpoints"
@@ -30,6 +30,27 @@ EXPERIMENTS = {
         img_size=128,
         augment=False,
         imagenet_norm=False,
+        lr=1e-3,
+    ),
+    "E3": dict(
+        build=lambda: SimpleCNN(img_size=128),
+        img_size=128,
+        augment=True,
+        imagenet_norm=False,
+        lr=1e-3,
+    ),
+    "E4": dict(
+        build=lambda: resnet18_transfer(num_classes=6),
+        img_size=128,
+        augment=False,
+        imagenet_norm=False,
+        lr=1e-3,
+    ),
+    "E4a": dict(
+        build=lambda: resnet18_transfer(freeze=True),
+        img_size=224,
+        augment=True,
+        imagenet_norm=True,
         lr=1e-3,
     ),
 }
