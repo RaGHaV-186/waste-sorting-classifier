@@ -11,7 +11,7 @@ import torch
 from torch import nn
 
 from src.data import SEED, get_loaders
-from src.models import MLP, count_params
+from src.models import MLP, SimpleCNN, count_params
 
 ROOT = Path(__file__).resolve().parents[1]
 CKPT_DIR = ROOT / "checkpoints"
@@ -20,6 +20,13 @@ RES_DIR = ROOT / "results"
 EXPERIMENTS = {
     "E1": dict(
         build=lambda: MLP(img_size=128),
+        img_size=128,
+        augment=False,
+        imagenet_norm=False,
+        lr=1e-3,
+    ),
+    "E2": dict(
+        build=lambda: SimpleCNN(img_size=128),
         img_size=128,
         augment=False,
         imagenet_norm=False,

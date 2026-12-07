@@ -1,4 +1,5 @@
 import torch
+import torch.nn.functional as F
 from torch import nn
 
 
@@ -18,6 +19,25 @@ class MLP(nn.Module):
         return self.fc3(x)
 
 
+class SimpleCNN(nn.Module):
+    def __init__(self, num_classes=6, img_size=128):
+        super().__init__()
+        self.conv1 = nn.Conv2d(3, 16, kernel_size=3, padding=1)
+        self.conv2 = nn.Conv2d(16, 32, kernel_size=3, padding=1)
+        self.pool = nn.MaxPool2d(2, 2)
+        self.flatten = nn.Flatten()
+        side = img_size // 4
+        self.fc1 = nn.Linear(32 * side * side, 128)
+        self.fc2 = nn.Linear(128, num_classes)
+
+    def forward(self, x):
+        x = self.pool(F.relu(self.conv1(x)))
+        x = self.pool(F.relu(self.conv2(x)))
+        x = self.flatten(x)
+        x = F.relu(self.fc1(x))
+        return self.fc2(x)
+
+
 def count_params(model, trainable_only=False):
     return sum(
         p.numel() for p in model.parameters() if p.requires_grad or not trainable_only
@@ -26,5 +46,7 @@ def count_params(model, trainable_only=False):
 
 if __name__ == "__main__":
     x = torch.randn(32, 3, 128, 128)
-    mlp = MLP()
-    print("MLP output:", mlp(x).shape, "| parameters:", f"{count_params(mlp):,}")
+    for name, model in [("MLP", MLP()), ("SimpleCNN", SimpleCNN())]:
+        print(
+            f"{name}: output {tuple(model(x).shape)} | parameters: {count_params(model):,}"
+        )
