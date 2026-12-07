@@ -53,6 +53,13 @@ EXPERIMENTS = {
         imagenet_norm=True,
         lr=1e-3,
     ),
+    "E4b": dict(
+        build=lambda: resnet18_transfer(freeze=False),
+        img_size=224,
+        augment=True,
+        imagenet_norm=True,
+        lr=1e-4,
+    ),
 }
 
 
